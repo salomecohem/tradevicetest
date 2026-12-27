@@ -66,11 +66,12 @@ main{padding:14px 16px 24px;flex:1;overflow-y:auto}
 .sb{font-weight:800;color:#000000}
 .btn:disabled{opacity:.55;cursor:default}
 #note{margin-top:12px;font-size:13px;line-height:1.4;color:#72243E;text-align:center;display:none}
-#note b{font-weight:800;color:#000000}
+#note b{font-weight:800;color:#000000;display:inline-block}
 .dbox{background:#FFF4D6;border:2px solid #EF9F27;border-radius:14px;padding:12px 14px;margin-bottom:16px;text-align:left;display:flex;gap:10px;align-items:flex-start}
 .dbox .ic{font-size:22px;line-height:1.2}
 .dbox p{margin:0!important;font-size:16px;line-height:1.45;color:#412402}
-#fin{display:none;background:#FFFFFF;color:#534AB7;border:none;font-size:14px;font-weight:700;padding:6px 14px;border-radius:999px;cursor:pointer}
+#finbar{display:none;padding:12px 16px 18px;background:#FFFFFF;border-top:2px solid #CECBF6;animation:pop .35s}
+#fin{width:100%;background:#1D7A57;color:#FFFFFF;border:none;font-size:18px;font-weight:700;padding:16px;border-radius:14px;cursor:pointer}
 #bpop{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:28px;pointer-events:none;z-index:7}
 #bpop .bc{background:#FFFFFF;border:3px solid #D4537E;border-radius:22px;padding:22px 20px;text-align:center;max-width:320px;width:100%;box-shadow:0 10px 40px rgba(38,33,92,.35);animation:pop .3s}
 #bpop .be{font-size:56px}
@@ -94,7 +95,7 @@ main{padding:14px 16px 24px;flex:1;overflow-y:auto}
 <body>
 <div id="app">
   <header>
-    <div class="top"><span class="logo">📈 Tradevice</span><span><span id="tm">⏱ 0:20</span><button id="fin">Finish ✓</button></span></div>
+    <div class="top"><span class="logo">📈 Tradevice</span><span><span id="tm">⏱ 0:20</span></span></div>
     <p class="lbl">Demo balance</p>
     <p id="bal">€1,000.00</p>
   </header>
@@ -113,9 +114,10 @@ main{padding:14px 16px 24px;flex:1;overflow-y:auto}
     <p class="hint">Tap a company to buy or sell</p>
     <div id="list"></div>
   </main>
+  <div id="finbar"><button id="fin">Finish ✓</button></div>
 
   <div id="toast"></div>
-  <div id="bpop"><div class="bc"><div class="be" id="bpe"></div><h3 id="bpt"></h3><p class="bd" id="bpd">Remember: these rewards are designed to make you trade more. <b>Every trade earns us revenue.</b></p></div></div>
+  <div id="bpop"><div class="bc"><div class="be" id="bpe"></div><h3 id="bpt"></h3><p class="bd" id="bpd">Remember: these rewards are designed to make you trade more. <b>⚠️ Every trade earns us revenue.</b></p></div></div>
 
   <div id="sh">
     <div class="shtop"><span id="shn"></span><button id="x" aria-label="Close">×</button></div>
@@ -131,7 +133,7 @@ main{padding:14px 16px 24px;flex:1;overflow-y:auto}
       <div class="ph"><div class="em">🎉</div><h1>Earn badges with every trade!</h1></div>
       <div class="pb">
         <p>Unlock badges and level up as you trade.</p>
-        <div id="disc" class="dbox"><span class="ic">ℹ️</span><p>These rewards were specifically designed to <span class="sb">encourage you to trade more, as every trade generates revenue for us.</span></p></div>
+        <div id="disc" class="dbox"><span class="ic">⚠️</span><p>These rewards were specifically designed to <span class="sb">encourage you to trade more, as every trade generates revenue for us.</span></p></div>
         <button id="go" class="btn">Let's go!</button>
       </div>
     </div>
@@ -165,7 +167,7 @@ const MAX_TIME = TEST ? 15 : 60;      // automatic end (not shown to participant
 const LOCK = 4;                       // seconds before "Let's go!" can be clicked
 const NOTE = {
   c: "Unlock badges and level up as you trade.",
-  t: "Rewards are designed to make you trade more. <b>Every trade earns us revenue.</b>"
+  t: "Rewards are designed to make you trade more. <b>⚠️ Every trade earns us revenue.</b>"
 };
 
 const ASSETS = [
@@ -285,7 +287,7 @@ function bigPopup() {                // every 2 trades: badge or level up, centr
 function checkFinish() {
   if (elapsed >= MIN_TIME && trades > 0 && !finished) {
     $("tm").style.display = "none";
-    $("fin").style.display = "inline-block";
+    $("finbar").style.display = "block";
   }
 }
 
