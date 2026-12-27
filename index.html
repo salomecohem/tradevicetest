@@ -196,8 +196,8 @@ const app = $("app");
 const eur = v => "€" + v.toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2});
 const fmt = s => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
 
-let balance = 1000, holdings = {}, trades = 0, elapsed = 0, idle = 0, endedBy = "";
-let popupShown = false, paused = false;
+let balance = 1000, holdings = {}, trades = 0, elapsed = 0, endedBy = "";
+let paused = false;
 let timer = null, popupStart = 0, popupSeconds = null, current = null, amount = 50, finished = false;
 
 const ICONS = {
@@ -267,14 +267,6 @@ function toast(text) {
 function openSheet(i) {
   if (finished) return;
   current = i;
-  if (!popupShown) {               // first tap on an asset: show the message before trading
-    popupShown = true;
-    paused = true;                 // timer paused while the message is open
-    popupStart = performance.now();
-    $("pop").style.display = "flex";
-    lockGo();
-    return;
-  }
   $("shn").textContent = ASSETS[i][0];
   $("shp").innerHTML = eur(ASSETS[i][1]) + ` <span class="${ASSETS[i][2][0] === "+" ? "up" : "dn"}">${ASSETS[i][2]} today</span>`;
   $("shc").innerHTML = chart(ASSETS[i], 320, 64, true);
@@ -337,12 +329,6 @@ function checkFinish() {
 
 function tick() {
   if (paused || finished) return;
-  if (!popupShown) {                 // clock only starts once the welcome message is closed
-    idle++;
-    if (idle === 10) $("rem").style.display = "block";
-    if (idle >= MAX_TIME) finish("auto");
-    return;
-  }
   elapsed++;
   if (elapsed < MIN_TIME) $("tm").textContent = fmt(MIN_TIME - elapsed);
   else if (trades === 0) $("tm").textContent = "0:00";
@@ -388,7 +374,6 @@ $("go").onclick = () => {
   $("note").innerHTML = NOTE[GROUP];
   $("note").style.display = "block";
   paused = false;
-  openSheet(current);              // continue straight to the trade they tapped
 };
 $("cont").onclick = returnToSurvey;
 $("fin").onclick = () => finish("button");
@@ -401,6 +386,10 @@ if (GROUP !== "c" && GROUP !== "t") {
   $("tm").textContent = fmt(MIN_TIME);
   if (GROUP === "t") $("bpd").style.display = "block";
   update();
+  paused = true;                     // welcome message on arrival; the clock starts when it is closed
+  popupStart = performance.now();
+  $("pop").style.display = "flex";
+  lockGo();
   timer = setInterval(tick, 1000);
 }
 </script>
